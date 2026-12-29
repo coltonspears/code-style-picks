@@ -1,0 +1,26 @@
+{
+  "about": "Tabs with a headers editor. Editing the headers marks that tab, and only that tab, as unsaved.",
+  "start": "RequestTabViewModel.cs",
+  "compare": [
+    {
+      "what": "What the editor knows",
+      "direct": "Nothing about the tab. It raises `PropertyChanged` like any observable object.",
+      "message": "That it has to announce edits, and on which messenger."
+    },
+    {
+      "what": "Keeping two tabs apart",
+      "direct": "Each tab only hears the editor it created.",
+      "message": "Each tab needs a messenger of its own."
+    },
+    {
+      "what": "Adding a second editor",
+      "direct": "One more subscription in the tab.",
+      "message": "The tab stays as it is. The new editor sends the same message."
+    },
+    {
+      "what": "What counts as an edit",
+      "direct": "Any property, unless the handler checks which one.",
+      "message": "Only what the editor chooses to announce."
+    }
+  ]
+}

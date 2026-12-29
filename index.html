@@ -87,6 +87,27 @@ footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft
 .go{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:6px;background:var(--teal);color:var(--on);text-decoration:none;font-weight:500}
 #people{margin:0 0 8px;color:var(--soft)}#people:empty,#crowd:empty{display:none}#people a{color:var(--teal)}
 #crowd{margin:6px auto 0;color:var(--soft)}
+#full{margin-block:14px 0}#full[hidden]{display:none}
+html:has(#code[open]){overflow:hidden}
+#code{width:min(1560px,100vw - 32px);max-width:none;height:calc(100dvh - 32px);max-height:none;border:1px solid var(--rule);border-radius:10px;padding:0;background:var(--bg);color:var(--ink)}
+#code::backdrop{background:#0009}
+#code>div{padding-inline:clamp(14px,2vw,28px)}
+.code-top{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--bg);border-bottom:1px solid var(--rule);padding-block:14px}
+.code-top h2{font-size:clamp(21px,2.2vw,28px);margin-right:auto}
+#code-view{display:flex}#code-view button{border-radius:0;margin-left:-1px}#code-view button:first-child{border-radius:6px 0 0 6px;margin-left:0}#code-view button:last-child,#code-view button:nth-child(2):has(+[hidden]){border-radius:0 6px 6px 0}
+#code-view [aria-pressed=true]{background:var(--teal);color:var(--on);border-color:var(--teal)}
+#code-about{margin:16px 0;max-width:80ch}#code-about a{color:var(--teal)}
+#code table{border-collapse:collapse;width:100%;font-size:15px}
+#code th,#code td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-top:1px solid var(--rule)}#code thead :is(th,td){border:0}#code thead td{width:24%}#code thead th{font-weight:600;color:var(--teal)}#code tbody th{font-weight:500;width:24%}#code td{width:38%}
+#code code{font:13.5px "JetBrains Mono","Cascadia Code",Consolas,monospace;background:var(--code);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+#code-files{display:grid;gap:8px 20px;grid-template-columns:minmax(0,1fr);padding-block:22px 28px}
+#code-files.both{grid-template-columns:repeat(2,minmax(0,1fr))}#code-files .shared{grid-column:1/-1}
+#code h3{font:400 24px/1.2 "Libre Caslon Text",Georgia,serif;margin:12px 0 2px}#code h3 b{font-weight:400;color:var(--teal)}
+#code-files p{margin:0 0 6px;color:var(--soft);font-size:15px}
+#code h4{font:500 14px "JetBrains Mono",Consolas,monospace;margin:14px 0 0;padding:9px 16px;border:1px solid var(--rule);border-bottom:0;border-radius:8px 8px 0 0}
+#code pre{border:1px solid var(--rule);border-radius:0 0 8px 8px;background:var(--code)}
+@media(max-width:1500px){#code-files.both pre{font-size:12.5px;padding-inline:12px}}
+@media(max-width:700px){#code{width:100vw;height:100dvh;border:0;border-radius:0}#code thead{display:none}#code tr,#code tbody th,#code td{display:block;width:auto}#code tr{border-top:1px solid var(--rule);padding:8px 0}#code tbody th,#code td{border:0;padding:3px 0}#code td::before{content:attr(data-side) ": ";color:var(--teal);font-weight:600}}
 #list h3{font-size:16px;font-weight:600;color:var(--teal);margin:26px 0 4px}
 .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2px 24px;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);border-radius:0;padding:10px 4px;line-height:1.45}
 .row:hover{background:var(--code)}.row[hidden]{display:none}
@@ -115,6 +136,7 @@ footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft
     <section class="opt" data-i="0"><button type="button" id="pick-a"><b>A</b><span></span><em>Your pick</em></button><pre></pre></section>
     <section class="opt" data-i="1"><button type="button" id="pick-b"><b>B</b><span></span><em>Your pick</em></button><pre></pre></section>
   </div>
+  <p id="full" hidden><button type="button" id="show-code">See both as full code</button></p>
   <p id="rule" aria-live="polite"></p>
   <p id="crowd"></p>
   <label for="comment">Comment (optional)</label>
@@ -145,6 +167,7 @@ footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft
         <option value="either">Either is fine</option>
         <option value="open">Not answered yet</option>
         <option value="comment">With a comment</option>
+        <option value="code">With full code to look at</option>
         <option value="all">Everything</option>
         <option value="care">What people care about most</option>
       </select>
@@ -169,7 +192,23 @@ footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft
 
 <footer class="band"><p>Your picks stay in this browser unless you choose to share them. Missing a question? <a href="https://github.com/coltonspears/code-style-picks">Add it on GitHub</a>.</p></footer>
 
+<dialog id="code" aria-labelledby="code-title">
+  <div class="code-top">
+    <h2 id="code-title"></h2>
+    <div id="code-view" role="group" aria-label="Which version">
+      <button type="button">A</button><button type="button">B</button><button type="button">Side by side</button>
+    </div>
+    <button type="button" id="code-close">Close</button>
+  </div>
+  <div>
+    <p id="code-about"></p>
+    <table id="code-compare"></table>
+    <div id="code-files"></div>
+  </div>
+</dialog>
+
 <script src="questions.js"></script>
+<script src="examples.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -240,6 +279,7 @@ function drawQuestion() {
     card.querySelector("pre").scrollLeft = 0;
   });
   $("comment").value = answers[current]?.comment ?? "";
+  $("full").hidden = !EXAMPLES[current];
   fit();
   drawPick();
 }
@@ -312,7 +352,7 @@ function drawFilter() {
     sorted = byCare;
   }
   for (const [id, row] of rows) {
-    row.hidden = !(show === "all" || (show === "answered" && answered(id)) || (show === "open" && !answered(id)) || (show === "comment" && answers[id]?.comment) || (byCare && answered(id) && care(id) >= 0)
+    row.hidden = !(show === "all" || (show === "answered" && answered(id)) || (show === "open" && !answered(id)) || (show === "comment" && answers[id]?.comment) || (byCare && answered(id) && care(id) >= 0) || (show === "code" && EXAMPLES[id])
       || (show === "strong" && strong(id)) || (show === "either" && answers[id]?.choice === "either"));
   }
   document.querySelectorAll("#list>div").forEach(box => box.hidden = !box.querySelector(".row:not([hidden])"));
@@ -344,6 +384,39 @@ addEventListener("storage", e => {
   if (document.activeElement === $("comment")) { drawPick(); drawRun(); for (const id of rows.keys()) drawRow(id); drawFilter(); }
   else drawAll();
 });
+
+/* ---- full code: both versions of a question, from examples.js ---- */
+const wide = matchMedia("(min-width:1100px)");
+let codeView = 2;            // 0 shows A, 1 shows B, 2 shows both where there is room
+const ticks = text => esc(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+const lines = files => files.reduce((total, file) => total + file.code.split("\n").length, 0);
+function drawCode() {
+  const item = BY.get(current), example = EXAMPLES[current], view = codeView === 2 && !wide.matches ? 0 : codeView;
+  const file = f => `<h4>${esc(f.name)}</h4><pre>${paint(f.code, f.name.endsWith(".xaml") ? "xaml" : "cs")}</pre>`;
+  $("code-title").textContent = item.title;
+  $("code-about").innerHTML = `${ticks(example.about)} Both versions were run through the same steps and behaved the same. Usings and namespaces are left out here; <a href="https://github.com/${REPO}/tree/main/examples/${current}" target="_blank" rel="noopener">the whole files are on GitHub</a>.`;
+  $("code-compare").innerHTML = `<thead><tr><td></td>${item.sides.map((side, i) => `<th scope="col">${"AB"[i]}: ${esc(side.name)}</th>`).join("")}</tr></thead><tbody>${example.compare.map(row =>
+    `<tr><th scope="row">${ticks(row.what)}</th>${item.sides.map((side, i) => `<td data-side="${"AB"[i]}">${ticks(row[side.key])}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  [...$("code-view").children].forEach((button, i) => { button.setAttribute("aria-pressed", i === view); button.hidden = i === 2 && !wide.matches; });
+  $("code-files").classList.toggle("both", view === 2);
+  $("code-files").innerHTML = item.sides.map((side, i) => {
+    const files = example.files[side.key];
+    return view === 2 || view === i ? `<section><h3><b>${"AB"[i]}:</b> ${esc(side.name)}</h3><p>${files.length} ${files.length === 1 ? "file" : "files"}, ${lines(files)} lines</p>${files.map(file).join("")}</section>` : "";
+  }).join("") + (example.shared.length ? `<section class="shared"><h3>Used by both</h3>${example.shared.map(file).join("")}</section>` : "");
+}
+function openCode() {
+  if (!EXAMPLES[current] || $("code").open) return;
+  drawCode();
+  $("code").showModal();
+  $("code").scrollTop = 0;
+  try { history.replaceState(null, "", `#${current}/code`); } catch {}
+}
+$("show-code").onclick = openCode;
+$("code-close").onclick = () => $("code").close();
+$("code").onclose = () => { if (!$("code").open) try { history.replaceState(null, "", `#${current}`); } catch {} };
+$("code").onclick = e => { if (e.target === $("code")) $("code").close(); };   // a click beside the window
+[...$("code-view").children].forEach((button, i) => button.onclick = () => { codeView = i; drawCode(); });
+wide.onchange = () => { if ($("code").open) drawCode(); };
 
 /* ---- moving about ---- */
 let ahead;                   // the pending move to the next question
@@ -411,9 +484,14 @@ $("groups").onclick = e => {
   if (items.length) go((items.find(i => !answered(i.id)) ?? items[0]).id);
 };
 $("list").onclick = e => { const id = e.target.closest(".row")?.dataset.id; if (id) { go(id, false); $("where").scrollIntoView({ block: "start" }); } };
-addEventListener("hashchange", () => { const id = location.hash.slice(1); if (BY.has(id) && id !== current) go(id); });
+addEventListener("hashchange", () => {
+  const [id, part] = location.hash.slice(1).split("/");
+  if ($("code").open && (id !== current || part !== "code")) $("code").close();
+  if (BY.has(id) && id !== current) go(id);
+  if (BY.has(id) && part === "code") openCode();
+});
 addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || $("code").open) return;
   if (e.target === $("comment")) { if (e.key === "Escape") $("comment").blur(); return; }
   if (/^(SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   const act = /^[1-5]$/.test(e.key) ? () => pickPlace(e.key - 1) : { a: () => pickSide(0), b: () => pickSide(1), e: () => pick("either"), n: () => pick("neither"), c: () => $("comment").focus(), arrowleft: () => step(-1), arrowright: () => step(1) }[e.key.toLowerCase()];
@@ -566,13 +644,14 @@ auto = !!saved.auto;
 $("auto").checked = auto;
 others = !!saved.others;
 $("others").checked = others;
-const wanted = location.hash.slice(1);
+const [wanted, part] = location.hash.slice(1).split("/");
 current = BY.has(wanted) ? wanted : firstOpen();
 if (!BY.get(current).core) run = "all";
 buildList();
 drawAll();
 keep();
 if (others) showOthers();
+if (current === wanted && part === "code") openCode();
 }
 </script>
 </body>

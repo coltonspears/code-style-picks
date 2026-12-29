@@ -1,0 +1,26 @@
+{
+  "about": "Showing a test's source opens its file in the editor at the right line.",
+  "start": "TestsViewModel.cs",
+  "compare": [
+    {
+      "what": "What the tests pane knows",
+      "service": "An interface with one method.",
+      "message": "Only the message."
+    },
+    {
+      "what": "Waiting for the file to open",
+      "service": "The command awaits it, and an error comes back to the command.",
+      "message": "The command is done once the message is sent. An error stays in the editor."
+    },
+    {
+      "what": "If nothing can open files",
+      "service": "The pane can't be created without an `IDocumentOpener`.",
+      "message": "Nothing happens, and nothing says so."
+    },
+    {
+      "what": "Finding what happens",
+      "service": "Go to the implementation of `OpenAsync`.",
+      "message": "Search for who registers for `OpenDocumentMessage`."
+    }
+  ]
+}

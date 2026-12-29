@@ -1,0 +1,9 @@
+<UserControl
+    x:Class="ViewSize.Controls.ResponseView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" />
+        <TextBox IsReadOnly="True" Text="{Binding Response, Mode=OneWay}" />
+    </DockPanel>
+</UserControl>

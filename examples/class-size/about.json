@@ -1,0 +1,31 @@
+{
+  "about": "A list of orders you can load, filter, sort, select and delete.",
+  "start": "OrdersViewModel.cs",
+  "compare": [
+    {
+      "what": "Binding in XAML",
+      "medium": "`{Binding FilterText}`",
+      "fine": "`{Binding Filter.Text}`"
+    },
+    {
+      "what": "Typing in the filter",
+      "medium": "The generated `OnFilterTextChanged` calls `Refresh`.",
+      "fine": "The parent hears the filter's `PropertyChanged` and calls `Refresh`."
+    },
+    {
+      "what": "Turning Delete on and off",
+      "medium": "One attribute on `Selected`.",
+      "fine": "A hand-written handler, because the attribute only works inside one class."
+    },
+    {
+      "what": "Testing the filter",
+      "medium": "Create the screen, load fake orders and look at `Rows`.",
+      "fine": "Create the filter and call `Matches`."
+    },
+    {
+      "what": "Reusing the filter",
+      "medium": "Copy it out.",
+      "fine": "It's already a class of its own."
+    }
+  ]
+}

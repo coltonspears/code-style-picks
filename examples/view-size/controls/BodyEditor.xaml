@@ -1,0 +1,11 @@
+<UserControl
+    x:Class="ViewSize.Controls.BodyEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Body" />
+        <TextBox
+            AcceptsReturn="True"
+            Text="{Binding Body, UpdateSourceTrigger=PropertyChanged}" />
+    </DockPanel>
+</UserControl>

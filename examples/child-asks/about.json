@@ -1,0 +1,31 @@
+{
+  "about": "Tabs with their own Close button. The parent holds the list they're removed from.",
+  "start": "TabViewModel.cs",
+  "compare": [
+    {
+      "what": "What the tab is given",
+      "callback": "A method to call.",
+      "message": "A messenger."
+    },
+    {
+      "what": "Who can react",
+      "callback": "Only whoever passed the method in.",
+      "message": "Anyone who registers for the message."
+    },
+    {
+      "what": "Finding what happens on Close",
+      "callback": "Look where the tab is created.",
+      "message": "Search for who registers for `CloseTabMessage`."
+    },
+    {
+      "what": "Asking from deeper down",
+      "callback": "Each level passes the method on.",
+      "message": "Any level can send the message."
+    },
+    {
+      "what": "Testing the tab",
+      "callback": "Pass a lambda and check that it ran.",
+      "message": "Register for the message and check that it came."
+    }
+  ]
+}

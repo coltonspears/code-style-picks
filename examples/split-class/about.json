@@ -1,0 +1,31 @@
+{
+  "about": "The same screen with a list, an editor and an export. Imagine each part ten times as long.",
+  "start": "OrdersViewModel.cs",
+  "compare": [
+    {
+      "what": "Binding in XAML",
+      "children": "`{Binding Export.ExportCommand}`",
+      "partial": "`{Binding ExportCommand}`"
+    },
+    {
+      "what": "Who can reach the rows",
+      "children": "Only the classes that are given them.",
+      "partial": "Every file, because all of them are one class with the same private members."
+    },
+    {
+      "what": "Selecting an order",
+      "children": "The parent passes it on with `Editor.Open`.",
+      "partial": "The edit file reacts to `Selected` directly."
+    },
+    {
+      "what": "Testing the export",
+      "children": "Create `OrderExportViewModel` with a few rows.",
+      "partial": "Create the whole view model with everything it needs."
+    },
+    {
+      "what": "Adding another part",
+      "children": "A new class, and a property for it on the parent.",
+      "partial": "A new file. The class and its constructor grow."
+    }
+  ]
+}

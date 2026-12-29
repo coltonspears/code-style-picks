@@ -1,0 +1,31 @@
+{
+  "about": "A pane with an address, a body and a response. The view model is the same for both.",
+  "start": "ApiPane.xaml",
+  "compare": [
+    {
+      "what": "Bindings",
+      "controls": "Unchanged, because each control inherits the pane's data context.",
+      "single": "Written directly in the pane."
+    },
+    {
+      "what": "Finding a section",
+      "controls": "Open the file named after it.",
+      "single": "Scroll to it, or collapse the others."
+    },
+    {
+      "what": "Names given with `x:Name`",
+      "controls": "Only visible inside their own control.",
+      "single": "Visible to the whole pane."
+    },
+    {
+      "what": "Two people changing two sections",
+      "controls": "Each edits a different file.",
+      "single": "Both edit the same file."
+    },
+    {
+      "what": "Using a section somewhere else",
+      "controls": "Place the control there.",
+      "single": "Copy its XAML."
+    }
+  ]
+}

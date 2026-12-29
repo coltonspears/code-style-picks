@@ -1,0 +1,12 @@
+<UserControl
+    x:Class="ViewSize.Controls.AddressBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <Button
+            DockPanel.Dock="Right"
+            Command="{Binding SendCommand}"
+            Content="Send" />
+        <TextBox Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" />
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,26 @@
+{
+  "about": "Saving a document adds it to the list of recent files.",
+  "start": "DocumentStore.cs",
+  "compare": [
+    {
+      "what": "What the listener is given",
+      "message": "The messenger. It never sees `DocumentStore`.",
+      "event": "The `DocumentStore` itself."
+    },
+    {
+      "what": "When the listener closes",
+      "message": "Nothing is needed with a `WeakReferenceMessenger`.",
+      "event": "It has to unsubscribe, or the store keeps it in memory."
+    },
+    {
+      "what": "Finding the listeners",
+      "message": "Search for who registers for `DocumentSavedMessage`.",
+      "event": "Find all references to `DocumentSaved`."
+    },
+    {
+      "what": "The same news from a second class",
+      "message": "It sends the same message.",
+      "event": "Listeners subscribe to that class as well."
+    }
+  ]
+}
