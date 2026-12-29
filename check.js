@@ -14,7 +14,7 @@ for (const item of context.groups.flatMap(group => group.items)) {
   check(["cs", "xaml", "txt"].includes(item.lang), `unknown language "${item.lang}"`);
   check(a.key !== b.key && a.code !== b.code, "the two options are the same");
   for (const option of item.options) {
-    check(option.key && !["either", "neither"].includes(option.key), "an option needs a key other than either or neither");
+    check(/^[a-z]+$/.test(option.key) && !["either", "neither"].includes(option.key), "an option's key is one lower-case word, not either or neither");
     check(option.name && option.code && option.rule, `"${option.key}" needs a name, code and a rule`);
     check(!option.code.includes("\t") && !option.code.includes("```"), `"${option.key}" has a tab or a code fence in it`);
   }

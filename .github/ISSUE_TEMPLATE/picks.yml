@@ -1,0 +1,21 @@
+name: Share my picks
+description: Add your picks to the public results. The quiz page fills this in for you.
+title: My code style picks
+labels: [picks]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Your picks and your GitHub name will be public. The quiz counts your newest open issue. Close it to take your picks back.
+  - type: textarea
+    id: picks
+    attributes:
+      label: Picks
+      description: Filled in by the quiz, one answer on each line. Please leave the format as it is.
+    validations:
+      required: true
+  - type: textarea
+    id: comments
+    attributes:
+      label: Comments
+      description: Optional.

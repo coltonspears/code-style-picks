@@ -67,6 +67,9 @@ textarea{display:block;width:100%;min-height:76px;padding:10px 12px;border:1px s
 .bar>div{display:flex;flex-wrap:wrap;gap:8px}
 .bar .push{margin-left:auto}
 .bar [aria-pressed=true],#next{background:var(--teal);color:var(--on);border-color:var(--teal)}
+.scale{display:flex}.scale button{border-radius:0;margin-left:-1px}.scale button:hover{position:relative}
+.scale button:first-child{border-radius:6px 0 0 6px;margin-left:0}.scale button:last-child{border-radius:0 6px 6px 0}
+@media(max-width:940px){.scale{flex:1 0 100%}.scale button{flex:1 1 0}}
 #hints{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;color:var(--soft);font-size:14px;padding-block:14px 0}
 #hints label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
@@ -78,17 +81,23 @@ kbd{font:500 13px "JetBrains Mono",Consolas,monospace;border:1px solid var(--rul
 .head h2{font-size:30px}.head div{display:flex;flex-wrap:wrap;gap:8px}
 select{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);font-size:16px}
 footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft);font-size:15px}footer a{color:var(--teal)}
+#share{border:1px solid var(--rule);border-radius:8px;padding:6px 16px;margin:14px 0 4px}
+#share label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+#sharing{border-top:1px solid var(--rule);padding:10px 0 12px}#sharing[hidden]{display:none}#sharing p{margin:0 0 4px;max-width:70ch}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:6px;background:var(--teal);color:var(--on);text-decoration:none;font-weight:500}
+#people{margin:0 0 8px;color:var(--soft)}#people:empty,#crowd:empty{display:none}#people a{color:var(--teal)}
+#crowd{margin:6px auto 0;color:var(--soft)}
 #list h3{font-size:16px;font-weight:600;color:var(--teal);margin:26px 0 4px}
 .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2px 24px;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);border-radius:0;padding:10px 4px;line-height:1.45}
 .row:hover{background:var(--code)}.row[hidden]{display:none}
-.row span:first-child{font-weight:500;grid-row:span 2}.row .none{color:var(--soft)}.row q{grid-column:2;color:var(--soft);quotes:"“" "”";overflow-wrap:anywhere}.row q:empty{display:none}
-@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}.row q{grid-column:1}.row span:first-child{grid-row:auto}.bar button{padding-inline:12px}#hints .keys{display:none}pre{font-size:13px;padding:12px}}
+.row span:first-child{font-weight:500;grid-row:span 2}.row .none{color:var(--soft)}.row b{font-weight:600;color:var(--teal)}.row q{grid-column:2;color:var(--soft);quotes:"“" "”";overflow-wrap:anywhere}.row q:empty,.row small:empty{display:none}.row small{grid-column:2;font-size:14px;color:var(--teal)}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}.row q,.row small{grid-column:1}.row span:first-child{grid-row:auto}.bar button{padding-inline:12px}.bar .scale button{padding:4px;font-size:13px;line-height:1.25}#hints .keys{display:none}pre{font-size:13px;padding:12px}}
 </style>
 </head>
 <body>
 <header class="band">
   <h1>Code style picks</h1>
-  <p id="intro"><span>The same C#, WPF or MVVM code, written two ways. Pick the one you'd rather find in your codebase, and add a comment if it needs one. Every pick adds a rule to a style guide you can download.</span></p>
+  <p id="intro"><span>The same C#, WPF or MVVM code, written two ways. Pick the one you'd rather find in your codebase, say how strongly you feel, and add a comment if it needs one. Every pick adds a rule to a style guide you can download.</span></p>
   <div class="tools">
     <div class="seg" role="group" aria-label="Which questions">
       <button id="run-core" type="button"></button><button id="run-all" type="button"></button>
@@ -107,16 +116,19 @@ footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft
     <section class="opt" data-i="1"><button type="button" id="pick-b"><b>B</b><span></span><em>Your pick</em></button><pre></pre></section>
   </div>
   <p id="rule" aria-live="polite"></p>
+  <p id="crowd"></p>
   <label for="comment">Comment (optional)</label>
   <textarea id="comment" maxlength="4000" placeholder="An exception, a third way, or why"></textarea>
   <div id="done" hidden><p id="done-text"></p><p><button type="button" id="more"></button></p></div>
   <div id="hints">
     <label><input type="checkbox" id="auto"> Go to the next question when I pick</label>
-    <span class="keys"><kbd>A</kbd> <kbd>B</kbd> pick, <kbd>E</kbd> both fine, <kbd>N</kbd> neither, <kbd>C</kbd> comment, <kbd>←</kbd> <kbd>→</kbd> move</span>
+    <span class="keys"><kbd>A</kbd> <kbd>B</kbd> pick, twice for strongly, <kbd>1</kbd> to <kbd>5</kbd> scale, <kbd>E</kbd> either, <kbd>N</kbd> neither, <kbd>C</kbd> comment, <kbd>←</kbd> <kbd>→</kbd> move</span>
   </div>
 </main>
 <div class="band bar"><div>
-  <button type="button" id="either">Both are fine</button>
+  <div class="scale" id="scale" role="group" aria-label="How strongly do you prefer one?">
+    <button type="button">Strongly A</button><button type="button">Prefer A</button><button type="button">Either is fine</button><button type="button">Prefer B</button><button type="button">Strongly B</button>
+  </div>
   <button type="button" id="neither">Neither</button>
   <button type="button" id="clear">Clear</button>
   <button type="button" id="back" class="push">Back</button>
@@ -129,9 +141,12 @@ footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft
     <div>
       <select id="filter" aria-label="Show">
         <option value="answered">Answered</option>
+        <option value="strong">Strong preferences</option>
+        <option value="either">Either is fine</option>
         <option value="open">Not answered yet</option>
         <option value="comment">With a comment</option>
         <option value="all">Everything</option>
+        <option value="care">What people care about most</option>
       </select>
       <button type="button" id="copy">Copy the rules</button>
       <button type="button" id="download">Download with examples</button>
@@ -139,17 +154,27 @@ footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft
     </div>
   </div>
   <p id="count"></p>
+  <div id="share">
+    <label><input type="checkbox" id="others"> Show what others picked, once I've answered</label>
+    <p id="people" role="status"></p>
+    <label><input type="checkbox" id="public"> Share my picks publicly</label>
+    <div id="sharing" hidden>
+      <p>This opens a GitHub issue with your picks filled in. Nothing is sent until you press Create there. Your picks and your GitHub name will be public. To take them back, close the issue.</p>
+      <label><input type="checkbox" id="with-comments"> Include my comments</label>
+      <a class="go" id="send" target="_blank" rel="noopener" href="https://github.com/coltonspears/code-style-picks/issues/new?template=picks.yml">Continue on GitHub</a>
+    </div>
+  </div>
   <div id="list"></div>
 </section>
 
-<footer class="band"><p>Your picks stay in this browser and are never sent anywhere. Missing a question? <a href="https://github.com/coltonspears/code-style-picks">Add it on GitHub</a>.</p></footer>
+<footer class="band"><p>Your picks stay in this browser unless you choose to share them. Missing a question? <a href="https://github.com/coltonspears/code-style-picks">Add it on GitHub</a>.</p></footer>
 
 <script src="questions.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
-const KEY = "code-style-picks-v1";
+const KEY = "code-style-picks-v1", REPO = "coltonspears/code-style-picks";
 
 // Which version is shown as A depends on the question's id, so neither side is always the "expected" one.
 const flipped = id => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 2 === 1;
@@ -158,17 +183,27 @@ const BY = new Map(ALL.map(item => [item.id, item]));
 const CORE = ALL.filter(item => item.core);
 
 /* ---- state ---- */
-let answers = {};            // id -> { choice, comment, at }
+let answers = {};            // id -> { choice, strength, comment, at }; strength: 2 strongly, 1 prefer, 0 not given
 let run = "core", auto = false, current = CORE[0].id;
 let kept = true;             // false when the browser refuses to store anything
+let others = false;          // show what others picked
+let crowd = null;            // { people, counts: id -> { choice: [how many, how many of them strongly] } }
 
 const questions = () => run === "core" ? CORE : ALL;
 const answered = id => !!answers[id]?.choice;
 const valid = (id, choice) => choice === "either" || choice === "neither" || BY.get(id).options.some(o => o.key === choice);
 const keep = () => {
-  try { localStorage.setItem(KEY, JSON.stringify({ answers, run, auto })); kept = true; } catch { kept = false; }
+  try { localStorage.setItem(KEY, JSON.stringify({ answers, run, auto, others })); kept = true; } catch { kept = false; }
   $("saved").textContent = kept ? "Saved in this browser" : "This browser won't keep your picks. Download them before you leave.";
 };
+
+const clean = (id, a) => ({
+  choice: valid(id, a.choice) ? a.choice : null,
+  strength: [1, 2].includes(a.strength) ? a.strength : 0,
+  comment: typeof a.comment === "string" ? a.comment : "",
+  at: Number(a.at) || 0,
+});
+const strong = id => answered(id) && answers[id].strength === 2;
 
 /* ---- colouring ---- */
 const CS = /(?<com>\/\/.*)|(?<str>\$?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])')|(?<kw>#(?:end)?region\b.*|\b(?:abstract|async|await|base|bool|break|catch|class|const|decimal|default|else|enum|event|false|field|finally|foreach|for|get|global|if|in|init|int|interface|internal|is|long|nameof|namespace|new|not|null|or|and|out|override|params|partial|private|protected|public|readonly|record|required|return|sealed|set|static|string|struct|switch|this|throw|true|try|typeof|using|value|var|virtual|void|when|where|while|with)\b)|(?<at>(?<=\[|, | )(?:ObservableProperty|Notify\w+For|NotifyDataErrorInfo|RelayCommand|Required|EmailAddress|Fact|Theory|InlineData)\b)|(?<fn>\b[A-Z]\w*(?=\())/g;
@@ -215,16 +250,19 @@ function fit() {
 }
 
 function drawPick() {
-  const item = BY.get(current), choice = answers[current]?.choice, list = questions();
+  const item = BY.get(current), choice = answers[current]?.choice, strength = answers[current]?.strength, list = questions();
   cards.forEach((card, i) => {
     const on = choice === item.sides[i].key;
     card.classList.toggle("on", on);
     card.querySelector("button").setAttribute("aria-pressed", on);
+    card.querySelector("em").textContent = strength === 2 ? "Strongly" : "Your pick";
   });
-  $("either").setAttribute("aria-pressed", choice === "either");
+  const place = choice === "either" ? 2 : !strength ? -1 : choice === item.sides[0].key ? 2 - strength : 2 + strength;
+  [...$("scale").children].forEach((button, i) => button.setAttribute("aria-pressed", i === place));
   $("neither").setAttribute("aria-pressed", choice === "neither");
   $("clear").disabled = !choice;
-  $("rule").innerHTML = choice ? `<b>${choice === "either" || choice === "neither" ? "In your guide" : "Your rule"}:</b> ${esc(ruleOf(current))}` : "";
+  $("rule").innerHTML = choice ? `<b>${choice === "either" || choice === "neither" ? "In your guide" : strength === 2 ? "Your firm rule" : "Your rule"}:</b> ${esc(ruleOf(current))}` : "";
+  $("crowd").textContent = crowdLine(current);
   const at = list.findIndex(i => i.id === current);
   $("back").disabled = at === 0;
   $("next").disabled = at === list.length - 1;
@@ -255,29 +293,37 @@ function drawRun() {
 const rows = new Map();
 function buildList() {
   $("groups").innerHTML = GROUPS.map((g, n) => `<button type="button" data-g="${n}">${esc(g.name)}<br><small></small><i><b></b></i></button>`).join("");
-  $("list").innerHTML = GROUPS.map(g => `<div><h3>${esc(g.name)}</h3>${g.items.map(i => `<button type="button" class="row" data-id="${i.id}"><span>${esc(i.title)}</span><span></span><q></q></button>`).join("")}</div>`).join("");
+  $("list").innerHTML = GROUPS.map(g => `<div><h3>${esc(g.name)}</h3>${g.items.map(i => `<button type="button" class="row" data-id="${i.id}"><span>${esc(i.title)}</span><span></span><q></q><small></small></button>`).join("")}</div>`).join("") + "<div><h3>What people care about most</h3></div>";
   document.querySelectorAll(".row").forEach(row => rows.set(row.dataset.id, row));
 }
 function drawRow(id) {
   const row = rows.get(id), text = row.children[1];
-  text.textContent = ruleOf(id) || "Not answered yet";
+  text.innerHTML = `${strong(id) ? "<b>Strong.</b> " : ""}${esc(ruleOf(id) || "Not answered yet")}`;
   text.classList.toggle("none", !answered(id));
   row.children[2].textContent = answers[id]?.comment ?? "";
+  row.children[3].textContent = crowdRow(id);
 }
+let sorted = false;          // the list is ordered by how much people care, not by topic
 function drawFilter() {
-  const show = $("filter").value;
+  const show = $("filter").value, byCare = show === "care";
+  if (byCare || sorted) {
+    const order = byCare ? [...ALL].sort((a, b) => care(b.id) - care(a.id)) : ALL;
+    for (const item of order) $("list").children[byCare ? GROUPS.length : GROUPS.indexOf(item.group)].append(rows.get(item.id));
+    sorted = byCare;
+  }
   for (const [id, row] of rows) {
-    row.hidden = !(show === "all" || (show === "answered" && answered(id)) || (show === "open" && !answered(id)) || (show === "comment" && answers[id]?.comment));
+    row.hidden = !(show === "all" || (show === "answered" && answered(id)) || (show === "open" && !answered(id)) || (show === "comment" && answers[id]?.comment) || (byCare && answered(id) && care(id) >= 0)
+      || (show === "strong" && strong(id)) || (show === "either" && answers[id]?.choice === "either"));
   }
   document.querySelectorAll("#list>div").forEach(box => box.hidden = !box.querySelector(".row:not([hidden])"));
   const done = ALL.filter(i => answered(i.id)).length, notes = ALL.filter(i => answers[i.id]?.comment).length;
-  $("count").textContent = done ? `${done} of ${ALL.length} answered, ${notes} with a comment. Choose a line to go back to its question.` : "Each pick adds a rule here.";
+  $("count").textContent = done ? `${done} of ${ALL.length} answered, ${ALL.filter(i => strong(i.id)).length} strongly, ${notes} with a comment. Choose a line to go back to its question.` : "Each pick adds a rule here.";
 }
 function drawAll() { drawQuestion(); drawRun(); for (const id of rows.keys()) drawRow(id); drawFilter(); }
 
 /* ---- saving: only in this browser ---- */
 function change(id, part) {
-  const next = { choice: null, comment: "", ...answers[id], ...part, at: Date.now() };
+  const next = { choice: null, strength: 0, comment: "", ...answers[id], ...part, at: Date.now() };
   if (!next.choice && !next.comment.trim()) delete answers[id]; else answers[id] = next;
   keep();
   drawPick(); drawRun(); drawRow(id); drawFilter();
@@ -287,7 +333,7 @@ function read() {
   try { saved = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch {}
   const found = {};
   for (const [id, a] of Object.entries(saved.answers ?? {})) {
-    if (BY.has(id)) found[id] = { choice: valid(id, a.choice) ? a.choice : null, comment: String(a.comment ?? ""), at: Number(a.at) || 0 };
+    if (BY.has(id)) found[id] = clean(id, a);
   }
   return { ...saved, answers: found };
 }
@@ -300,9 +346,11 @@ addEventListener("storage", e => {
 });
 
 /* ---- moving about ---- */
+let ahead;                   // the pending move to the next question
 const firstOpen = () => (questions().find(i => !answered(i.id)) ?? questions()[0]).id;
 function go(id, scroll = true) {
   if (!BY.has(id)) return;
+  clearTimeout(ahead);
   current = id;
   if (run === "core" && !BY.get(id).core) run = "all";
   keep();
@@ -315,11 +363,20 @@ function step(by) {
   const list = questions(), next = list[list.findIndex(i => i.id === current) + by];
   if (next) go(next.id);
 }
-function pick(choice) {
-  const again = answers[current]?.choice === choice;
-  change(current, { choice: again ? null : choice });
-  if (auto && !again && choice !== "neither") setTimeout(() => step(1), 260);
+function pick(choice, strength = 0) {
+  const again = answers[current]?.choice === choice && answers[current].strength === strength;
+  change(current, again ? { choice: null, strength: 0 } : { choice, strength });
+  clearTimeout(ahead);
+  if (auto && !again && choice !== "neither") ahead = setTimeout(() => step(1), 450);
   if (choice === "neither" && !again) $("comment").focus();
+}
+// A card picks its side. Choosing it again says strongly, and once more goes back to prefer.
+function pickSide(i) {
+  const key = BY.get(current).sides[i].key, now = answers[current];
+  pick(key, now?.choice === key && now.strength === 1 ? 2 : 1);
+}
+function pickPlace(i) {
+  if (i === 2) pick("either"); else pick(BY.get(current).sides[i < 2 ? 0 : 1].key, Math.abs(i - 2));
 }
 function setRun(value) {
   run = value;
@@ -331,18 +388,21 @@ addEventListener("resize", fit);
 document.fonts?.ready.then(fit);
 cards.forEach((card, i) => card.addEventListener("click", () => {
   if (String(getSelection()).length) return;
-  pick(BY.get(current).sides[i].key);
+  pickSide(i);
 }));
-$("either").onclick = () => pick("either");
+[...$("scale").children].forEach((button, i) => button.onclick = () => pickPlace(i));
 $("neither").onclick = () => pick("neither");
-$("clear").onclick = () => change(current, { choice: null });
+$("clear").onclick = () => change(current, { choice: null, strength: 0 });
 $("back").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 $("more").onclick = () => { run = "all"; go(firstOpen()); };
 $("run-core").onclick = () => setRun("core");
 $("run-all").onclick = () => setRun("all");
 $("auto").onchange = e => { auto = e.target.checked; keep(); };
-$("filter").onchange = drawFilter;
+$("filter").onchange = () => {
+  if ($("filter").value === "care" && !others) { others = $("others").checked = true; keep(); showOthers(); }
+  else drawFilter();
+};
 $("comment").oninput = e => change(current, { comment: e.target.value });
 $("groups").onclick = e => {
   const g = GROUPS[e.target.closest("button")?.dataset.g];
@@ -356,7 +416,7 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target === $("comment")) { if (e.key === "Escape") $("comment").blur(); return; }
   if (/^(SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-  const act = { a: () => pick(BY.get(current).sides[0].key), b: () => pick(BY.get(current).sides[1].key), e: () => pick("either"), n: () => pick("neither"), c: () => $("comment").focus(), arrowleft: () => step(-1), arrowright: () => step(1) }[e.key.toLowerCase()];
+  const act = /^[1-5]$/.test(e.key) ? () => pickPlace(e.key - 1) : { a: () => pickSide(0), b: () => pickSide(1), e: () => pick("either"), n: () => pick("neither"), c: () => $("comment").focus(), arrowleft: () => step(-1), arrowright: () => step(1) }[e.key.toLowerCase()];
   if (!act || e.repeat && !e.key.startsWith("Arrow")) return;
   if (e.key.startsWith("Arrow") && e.target.closest?.("pre")) return;
   e.preventDefault();
@@ -373,14 +433,14 @@ const byGroup = write => GROUPS.map(g => {
 }).filter(Boolean).join("\n");
 const asRules = () => byGroup((item, a) => {
   const rule = a.choice === "either" || a.choice === "neither" || !a.choice ? `${item.title}: ${a.choice ? ruleOf(item.id) : "undecided."}` : ruleOf(item.id);
-  return `- ${rule}${a.comment.trim() ? ` (${a.comment.trim().replace(/\s+/g, " ")})` : ""}\n`;
+  return `- ${strong(item.id) ? "**Strong:** " : ""}${rule}${a.comment.trim() ? ` (${a.comment.trim().replace(/\s+/g, " ")})` : ""}\n`;
 });
 const fence = { cs: "csharp", xaml: "xml", txt: "text" };
-const asGuide = () => "# Code style guide\n\n" + byGroup((item, a) => {
+const asGuide = () => "# Code style guide\n\nA strong preference should be followed everywhere. Follow the others unless there is a reason not to.\n\n" + byGroup((item, a) => {
   const block = o => "```" + fence[item.lang] + "\n" + o.code + "\n```\n\n";
   const mine = item.options.find(o => o.key === a.choice), other = item.options.find(o => o.key !== a.choice);
   const note = a.comment.trim() ? a.comment.trim().split("\n").map(line => `> ${line}`).join("\n") + "\n\n" : "";
-  if (mine) return `### ${mine.rule}\n\n${note}Do this:\n\n${block(mine)}Not this:\n\n${block(other)}`;
+  if (mine) return `### ${mine.rule}\n\n${strong(item.id) ? "**Strong preference.**\n\n" : ""}${note}Do this:\n\n${block(mine)}Not this:\n\n${block(other)}`;
   const verdict = a.choice === "either" ? "Either form is fine." : a.choice === "neither" ? "Neither form." : "Undecided.";
   return `### ${item.title}\n\n${verdict}\n\n${note}${item.options.map(block).join("")}`;
 });
@@ -407,18 +467,112 @@ $("reset").onclick = () => {
   drawAll();
 };
 
+/* ---- sharing: a GitHub issue the visitor creates, and a count of everyone's ---- */
+$("public").checked = $("with-comments").checked = false;   // some browsers restore ticks on reload; sharing always starts off
+$("public").onchange = e => $("sharing").hidden = !e.target.checked;
+$("send").onclick = async e => {
+  const picked = ALL.filter(i => answered(i.id));
+  if (!picked.length) { e.preventDefault(); return say($("send"), "Pick something first"); }
+  const url = new URL(`https://github.com/${REPO}/issues/new`);
+  url.searchParams.set("template", "picks.yml");
+  url.searchParams.set("picks", picked.map(i => `${i.id}=${answers[i.id].choice}${strong(i.id) ? " strongly" : ""}`).join("\n"));
+  const notes = $("with-comments").checked ? ALL.filter(i => answers[i.id]?.comment.trim()).map(i => `${i.title} ${answers[i.id].comment.trim()}`).join("\n\n") : "";
+  if (notes) url.searchParams.set("comments", notes);
+  // GitHub refuses addresses over about 8,000 characters, and signing in first encodes this one once more.
+  if (notes && encodeURIComponent(url.href).length > 7500) {
+    url.searchParams.set("comments", "(Paste your comments here: they were too long for the link, so they are on your clipboard.)");
+    navigator.clipboard?.writeText(notes).catch(() => {});
+  }
+  $("send").href = url.href;
+};
+
+function readPicks(body) {
+  const picks = new Map();
+  for (const [, id, choice, strongly] of String(body ?? "").split(/^### Comments/m)[0].matchAll(/^([a-z-]+)=([a-z]+)( strongly)?\s*$/gm)) {
+    if (BY.has(id) && valid(id, choice)) picks.set(id, { choice, strongly: !!strongly });
+  }
+  return picks;
+}
+async function loadCrowd() {
+  const cacheKey = `${KEY}-others`;
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey));
+    if (Date.now() - cached.at < 10 * 60 * 1000) return cached.crowd;
+  } catch {}
+  const latest = new Map();   // each person's newest open issue counts, once
+  for (let page = 1; page <= 5; page++) {
+    const reply = await fetch(`https://api.github.com/repos/${REPO}/issues?labels=picks&state=open&sort=created&direction=desc&per_page=100&page=${page}`);
+    if (!reply.ok) throw new Error(`GitHub answered ${reply.status}`);
+    const issues = await reply.json();
+    for (const issue of issues) {
+      const person = issue.user?.id, picks = readPicks(issue.body);
+      if (person && picks.size && !latest.has(person)) latest.set(person, picks);
+    }
+    if (issues.length < 100) break;
+  }
+  const counts = {};
+  for (const picks of latest.values()) for (const [id, { choice, strongly }] of picks) {
+    const count = (counts[id] ??= {})[choice] ??= [0, 0];
+    count[0]++;
+    if (strongly) count[1]++;
+  }
+  const found = { people: latest.size, counts };
+  try { localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), crowd: found })); } catch {}
+  return found;
+}
+const sum = (counts, at = 0) => Object.values(counts ?? {}).reduce((total, count) => total + count[at], 0);
+// How much people care: 0 when everyone says either is fine, 2 when everyone feels strongly.
+const care = id => {
+  const counts = crowd?.counts[id], total = sum(counts);
+  return total ? (total - (counts.either?.[0] ?? 0) + sum(counts, 1)) / total : -1;
+};
+const tally = (counts, names) => names.filter(([key]) => counts[key])
+  .map(([key, text]) => `${counts[key][0]} ${text}${counts[key][1] ? ` (${counts[key][1]} strongly)` : ""}`).join(", ");
+// Shown only after answering, so that nobody is steered by the crowd.
+function crowdLine(id) {
+  if (!others || !crowd || !answered(id)) return "";
+  const counts = crowd.counts[id], total = sum(counts), [a, b] = BY.get(id).sides;
+  if (!total) return "Nobody has shared an answer to this one yet.";
+  return `Of ${total} shared ${total === 1 ? "answer" : "answers"}: ${tally(counts, [[a.key, "chose A"], [b.key, "chose B"], ["either", "said either is fine"], ["neither", "said neither"]])}.`;
+}
+function crowdRow(id) {
+  const counts = crowd?.counts[id];
+  if (!others || !counts || !answered(id)) return "";
+  return `Others: ${tally(counts, [...BY.get(id).sides.map(side => [side.key, `for “${side.name}”`]), ["either", "for either"], ["neither", "for neither"]])}`;
+}
+async function showOthers() {
+  const people = $("people");
+  if (!others) people.textContent = "";
+  else if (!crowd) {
+    people.textContent = "Loading what others picked…";
+    try { crowd = await loadCrowd(); } catch { people.textContent = "Couldn't load what others picked. Try again in a while."; return; }
+  }
+  if (others && crowd) {
+    people.innerHTML = `<a href="https://github.com/${REPO}/issues?q=is%3Aissue+is%3Aopen+label%3Apicks" target="_blank" rel="noopener"></a>`;
+    people.firstChild.textContent = crowd.people === 0 ? "Nobody has shared their picks yet." : `${crowd.people} ${crowd.people === 1 ? "person has" : "people have"} shared their picks.`;
+  }
+  if (!others && $("filter").value === "care") $("filter").value = "answered";
+  drawPick();
+  for (const id of rows.keys()) drawRow(id);
+  drawFilter();
+}
+$("others").onchange = e => { others = e.target.checked; keep(); showOthers(); };
+
 /* ---- start ---- */
 const saved = read();
 answers = saved.answers;
 run = saved.run === "all" ? "all" : "core";
 auto = !!saved.auto;
 $("auto").checked = auto;
+others = !!saved.others;
+$("others").checked = others;
 const wanted = location.hash.slice(1);
 current = BY.has(wanted) ? wanted : firstOpen();
 if (!BY.get(current).core) run = "all";
 buildList();
 drawAll();
 keep();
+if (others) showOthers();
 }
 </script>
 </body>

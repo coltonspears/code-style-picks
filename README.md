@@ -5,11 +5,18 @@
 Each question shows the same C#, WPF or MVVM code written two ways. Pick the one you'd rather find in your codebase, and get a written style guide from your choices.
 
 - 108 questions on layout, files and classes, C#, naming, comments, view models, messages, services, async and errors, XAML, and tests. It opens on the 46 that matter most.
-- Pick A, B, both or neither, and add a comment to any answer.
+- Say how strongly you feel, from "Strongly A" through "Either is fine" to "Strongly B", or pick neither. Add a comment to any answer.
 - Copy the rules as text, or download a Markdown guide that shows both versions of the code. Use it to agree on a style with your team, or give it to an AI coding tool to follow.
-- Your picks stay in your browser and are never sent anywhere.
+- Your picks stay in your browser unless you choose to share them.
+- See what others picked and what they care about most. A question's results show only after you've answered it, so nobody is steered.
 
 The view model questions use [CommunityToolkit.Mvvm](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/).
+
+## Share your picks
+
+Sharing is off by default. Tick **Share my picks publicly** under your style guide, and the page opens a GitHub issue here with your picks filled in. Nothing is sent until you press **Create**. Your picks and your GitHub name are then public. Comments are left out unless you include them.
+
+The page counts the open issues labeled [`picks`](https://github.com/coltonspears/code-style-picks/issues?q=is%3Aissue+is%3Aopen+label%3Apicks), using each person's newest one. Close your issue to take your picks back.
 
 ## Add a question
 
