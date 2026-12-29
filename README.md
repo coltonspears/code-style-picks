@@ -44,3 +44,7 @@ Then run `node check.js`. Don't change the ids or keys of existing questions, be
 ## Run it locally
 
 Open `index.html` in a browser. There is nothing to install or build.
+
+## License
+
+[MIT](LICENSE)
