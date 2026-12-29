@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code style picks</title>
+<meta name="description" content="Pick between two ways of writing the same C#, WPF or MVVM code, and get a written style guide from your choices.">
+<meta property="og:title" content="Code style picks">
+<meta property="og:description" content="Pick between two ways of writing the same C#, WPF or MVVM code, and get a written style guide from your choices.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coltonspears.github.io/code-style-picks/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b5d63'/%3E%3Cpath d='M6 9h8v14H6z' fill='%23fff'/%3E%3Cpath d='M18 9h8v14h-8z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Libre+Caslon+Text&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeed);--soft:light-dark(#545b5e,#a3b1b1);
+--teal:light-dark(#0b5d63,#6cc7c8);--on:light-dark(#ffffff,#08201f);--band:light-dark(#0b5d63,#0a363a);
+--code:light-dark(#f5f6f4,#142022);--rule:light-dark(#d3d7d5,#2b3b3d);
+--kw:light-dark(#0b5d63,#6cc7c8);--str:light-dark(#9a3b12,#e8a77f);--com:light-dark(#667070,#8da09f);--fn:light-dark(#5b3a8c,#c3a9ec);--at:light-dark(#7a5a00,#dcc06a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid light-dark(#d0762b,#f0a35e);outline-offset:2px}
+
+header{background:var(--band);color:#fff;padding-block:28px 0}
+header h1{font-size:clamp(32px,4.4vw,46px)}
+header p{margin:10px auto 18px}
+#intro{max-width:1240px}#intro span{display:block;max-width:66ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-bottom:18px}
+.seg{display:flex}.seg button{background:transparent;color:#fff;border-color:#ffffff80;border-radius:0}
+.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.seg [aria-pressed=true]{background:#fff;color:#0b4549}
+#saved{font-size:15px}
+#groups{display:flex;overflow-x:auto;gap:4px;padding-bottom:0;scrollbar-width:thin}
+#groups button{flex:1 0 auto;background:transparent;color:#fff;border:0;border-radius:6px 6px 0 0;padding:8px 12px 10px;text-align:left;font-size:14px;line-height:1.35}
+#groups button:hover{background:#ffffff1f}
+#groups [aria-current=true]{background:var(--bg);color:var(--ink)}
+#groups i{display:block;height:4px;margin-top:6px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent)}
+#groups b{display:block;height:4px;border-radius:2px;background:currentColor}
+#groups small{font-size:13px}
+
+main{padding-block:26px 0}
+#where{color:var(--soft);font-size:15px;margin:0 auto 6px}
+main h2{font-size:clamp(25px,3vw,34px);scroll-margin-top:16px}
+#note{margin:10px auto 0;color:var(--soft)}#note:empty{display:none}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-block:20px 0}
+@media(min-width:1000px){.pair:not(.wide){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{border:2px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--code);cursor:pointer;display:flex;flex-direction:column}
+.opt:hover{border-color:var(--teal)}
+.opt>button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--rule);border-radius:0;text-align:left;font-weight:500;padding:8px 16px}
+.opt>button:focus-visible{outline-offset:-4px}
+.opt>button b{font:400 28px/1 "Libre Caslon Text",Georgia,serif;color:var(--teal)}
+.opt>button em{margin-left:auto;font-style:normal;font-size:14px;visibility:hidden}
+.opt.on{border-color:var(--teal)}
+.opt.on>button{background:var(--teal);color:var(--on)}.opt.on>button b{color:inherit}.opt.on>button em{visibility:visible}
+pre{margin:0;padding:16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono","Cascadia Code",Consolas,monospace;tab-size:4;flex:1;font-variant-ligatures:none}
+.kw{color:var(--kw);font-weight:500}.str{color:var(--str)}.com{color:var(--com)}.fn{color:var(--fn)}.at{color:var(--at)}
+
+#rule{margin:16px auto 0;min-height:3.1em}#rule b{font-weight:600}
+label[for=comment]{display:block;font-weight:500;margin:8px auto 6px}
+textarea{display:block;width:100%;min-height:76px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);resize:vertical}
+.bar{position:sticky;bottom:0;z-index:1;background:var(--bg);border-top:1px solid var(--rule);margin-top:16px;padding-block:10px}
+.bar>div{display:flex;flex-wrap:wrap;gap:8px}
+.bar .push{margin-left:auto}
+.bar [aria-pressed=true],#next{background:var(--teal);color:var(--on);border-color:var(--teal)}
+#hints{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;color:var(--soft);font-size:14px;padding-block:14px 0}
+#hints label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+kbd{font:500 13px "JetBrains Mono",Consolas,monospace;border:1px solid var(--rule);border-radius:4px;padding:1px 6px;color:var(--ink)}
+#done{border:2px solid var(--teal);border-radius:8px;padding:14px 18px;margin-top:18px}#done[hidden]{display:none}#done p{margin:0 0 10px}#done p:last-child{margin:0}
+
+#picks{padding-block:52px 64px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:6px}
+.head h2{font-size:30px}.head div{display:flex;flex-wrap:wrap;gap:8px}
+select{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);font-size:16px}
+footer{border-top:1px solid var(--rule);padding-block:20px 32px;color:var(--soft);font-size:15px}footer a{color:var(--teal)}
+#list h3{font-size:16px;font-weight:600;color:var(--teal);margin:26px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2px 24px;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);border-radius:0;padding:10px 4px;line-height:1.45}
+.row:hover{background:var(--code)}.row[hidden]{display:none}
+.row span:first-child{font-weight:500;grid-row:span 2}.row .none{color:var(--soft)}.row q{grid-column:2;color:var(--soft);quotes:"“" "”";overflow-wrap:anywhere}.row q:empty{display:none}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}.row q{grid-column:1}.row span:first-child{grid-row:auto}.bar button{padding-inline:12px}#hints .keys{display:none}pre{font-size:13px;padding:12px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Code style picks</h1>
+  <p id="intro"><span>The same C#, WPF or MVVM code, written two ways. Pick the one you'd rather find in your codebase, and add a comment if it needs one. Every pick adds a rule to a style guide you can download.</span></p>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Which questions">
+      <button id="run-core" type="button"></button><button id="run-all" type="button"></button>
+    </div>
+    <span id="saved" role="status"></span>
+  </div>
+  <nav id="groups" aria-label="Topics"></nav>
+</header>
+
+<main class="band">
+  <p id="where"></p>
+  <h2 id="title" aria-live="polite"></h2>
+  <p id="note"></p>
+  <div class="pair" id="pair">
+    <section class="opt" data-i="0"><button type="button" id="pick-a"><b>A</b><span></span><em>Your pick</em></button><pre></pre></section>
+    <section class="opt" data-i="1"><button type="button" id="pick-b"><b>B</b><span></span><em>Your pick</em></button><pre></pre></section>
+  </div>
+  <p id="rule" aria-live="polite"></p>
+  <label for="comment">Comment (optional)</label>
+  <textarea id="comment" maxlength="4000" placeholder="An exception, a third way, or why"></textarea>
+  <div id="done" hidden><p id="done-text"></p><p><button type="button" id="more"></button></p></div>
+  <div id="hints">
+    <label><input type="checkbox" id="auto"> Go to the next question when I pick</label>
+    <span class="keys"><kbd>A</kbd> <kbd>B</kbd> pick, <kbd>E</kbd> both fine, <kbd>N</kbd> neither, <kbd>C</kbd> comment, <kbd>←</kbd> <kbd>→</kbd> move</span>
+  </div>
+</main>
+<div class="band bar"><div>
+  <button type="button" id="either">Both are fine</button>
+  <button type="button" id="neither">Neither</button>
+  <button type="button" id="clear">Clear</button>
+  <button type="button" id="back" class="push">Back</button>
+  <button type="button" id="next">Next</button>
+</div></div>
+
+<section class="band" id="picks">
+  <div class="head">
+    <h2>Your style guide so far</h2>
+    <div>
+      <select id="filter" aria-label="Show">
+        <option value="answered">Answered</option>
+        <option value="open">Not answered yet</option>
+        <option value="comment">With a comment</option>
+        <option value="all">Everything</option>
+      </select>
+      <button type="button" id="copy">Copy the rules</button>
+      <button type="button" id="download">Download with examples</button>
+      <button type="button" id="reset">Start over</button>
+    </div>
+  </div>
+  <p id="count"></p>
+  <div id="list"></div>
+</section>
+
+<footer class="band"><p>Your picks stay in this browser and are never sent anywhere. Missing a question? <a href="https://github.com/coltonspears/code-style-picks">Add it on GitHub</a>.</p></footer>
+
+<script src="questions.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+const KEY = "code-style-picks-v1";
+
+// Which version is shown as A depends on the question's id, so neither side is always the "expected" one.
+const flipped = id => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 2 === 1;
+const ALL = GROUPS.flatMap(g => g.items.map(item => ({ ...item, group: g, sides: flipped(item.id) ? [item.options[1], item.options[0]] : item.options })));
+const BY = new Map(ALL.map(item => [item.id, item]));
+const CORE = ALL.filter(item => item.core);
+
+/* ---- state ---- */
+let answers = {};            // id -> { choice, comment, at }
+let run = "core", auto = false, current = CORE[0].id;
+let kept = true;             // false when the browser refuses to store anything
+
+const questions = () => run === "core" ? CORE : ALL;
+const answered = id => !!answers[id]?.choice;
+const valid = (id, choice) => choice === "either" || choice === "neither" || BY.get(id).options.some(o => o.key === choice);
+const keep = () => {
+  try { localStorage.setItem(KEY, JSON.stringify({ answers, run, auto })); kept = true; } catch { kept = false; }
+  $("saved").textContent = kept ? "Saved in this browser" : "This browser won't keep your picks. Download them before you leave.";
+};
+
+/* ---- colouring ---- */
+const CS = /(?<com>\/\/.*)|(?<str>\$?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])')|(?<kw>#(?:end)?region\b.*|\b(?:abstract|async|await|base|bool|break|catch|class|const|decimal|default|else|enum|event|false|field|finally|foreach|for|get|global|if|in|init|int|interface|internal|is|long|nameof|namespace|new|not|null|or|and|out|override|params|partial|private|protected|public|readonly|record|required|return|sealed|set|static|string|struct|switch|this|throw|true|try|typeof|using|value|var|virtual|void|when|where|while|with)\b)|(?<at>(?<=\[|, | )(?:ObservableProperty|Notify\w+For|NotifyDataErrorInfo|RelayCommand|Required|EmailAddress|Fact|Theory|InlineData)\b)|(?<fn>\b[A-Z]\w*(?=\())/g;
+const XAML = /(?<com><!--[\s\S]*?-->)|(?<kw><\/?[\w:.]+|\/?>)|(?<at>[\w:.]+(?==))|(?<str>"[^"]*")/g;
+const TXT = /(?<kw>^ *[\w/]+\/$)|(?<com>\b\d+ lines$|^ *\(.*\)$)/gm;
+const paint = (code, lang) => {
+  let html = "", at = 0;
+  for (const m of code.matchAll(lang === "cs" ? CS : lang === "xaml" ? XAML : TXT)) {
+    const kind = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
+    html += esc(code.slice(at, m.index)) + `<span class="${kind}">${esc(m[0])}</span>`;
+    at = m.index + m[0].length;
+  }
+  return html + esc(code.slice(at));
+};
+
+/* ---- drawing ---- */
+const ruleOf = id => {
+  const choice = answers[id]?.choice;
+  if (choice === "either") return "No rule: both forms are fine.";
+  if (choice === "neither") return answers[id].comment ? "Neither. Follow the comment." : "Neither. Say what you'd write instead in the comment.";
+  return BY.get(id).options.find(o => o.key === choice)?.rule ?? "";
+};
+
+const cards = [...document.querySelectorAll(".opt")];
+function drawQuestion() {
+  const item = BY.get(current), inGroup = questions().filter(i => i.group === item.group);
+  const place = inGroup.indexOf(item);
+  $("where").textContent = place < 0 ? item.group.name : `${item.group.name}, ${place + 1} of ${inGroup.length}`;
+  $("title").textContent = item.title;
+  $("note").textContent = item.note;
+  cards.forEach((card, i) => {
+    card.querySelector("span").textContent = item.sides[i].name;
+    card.querySelector("pre").innerHTML = paint(item.sides[i].code, item.lang);
+    card.querySelector("pre").scrollLeft = 0;
+  });
+  $("comment").value = answers[current]?.comment ?? "";
+  fit();
+  drawPick();
+}
+// Side by side while both fit; otherwise one above the other, so that no line is cut off.
+function fit() {
+  $("pair").classList.remove("wide");
+  $("pair").classList.toggle("wide", cards.some(card => card.querySelector("pre").scrollWidth > card.querySelector("pre").clientWidth));
+}
+
+function drawPick() {
+  const item = BY.get(current), choice = answers[current]?.choice, list = questions();
+  cards.forEach((card, i) => {
+    const on = choice === item.sides[i].key;
+    card.classList.toggle("on", on);
+    card.querySelector("button").setAttribute("aria-pressed", on);
+  });
+  $("either").setAttribute("aria-pressed", choice === "either");
+  $("neither").setAttribute("aria-pressed", choice === "neither");
+  $("clear").disabled = !choice;
+  $("rule").innerHTML = choice ? `<b>${choice === "either" || choice === "neither" ? "In your guide" : "Your rule"}:</b> ${esc(ruleOf(current))}` : "";
+  const at = list.findIndex(i => i.id === current);
+  $("back").disabled = at === 0;
+  $("next").disabled = at === list.length - 1;
+  const left = list.filter(i => !answered(i.id)).length;
+  $("done").hidden = left > 0;
+  if (!left) {
+    const rest = ALL.filter(i => !answered(i.id)).length;
+    $("done-text").textContent = `That's all ${list.length}. Your style guide is below, ready to copy or download${rest ? `, or carry on with the other ${rest}.` : "."}`;
+    $("more").textContent = `Show the other ${rest}`;
+    $("more").parentElement.hidden = !rest;
+  }
+}
+
+function drawRun() {
+  $("run-core").textContent = `The ${CORE.length} that matter most`;
+  $("run-all").textContent = `All ${ALL.length}`;
+  $("run-core").setAttribute("aria-pressed", run === "core");
+  $("run-all").setAttribute("aria-pressed", run === "all");
+  const list = questions(), here = BY.get(current).group;
+  GROUPS.forEach((g, n) => {
+    const items = list.filter(i => i.group === g), done = items.filter(i => answered(i.id)).length, button = $("groups").children[n];
+    button.querySelector("small").textContent = `${done} of ${items.length}`;
+    button.querySelector("b").style.width = `${items.length ? done / items.length * 100 : 0}%`;
+    button.setAttribute("aria-current", g === here);
+  });
+}
+
+const rows = new Map();
+function buildList() {
+  $("groups").innerHTML = GROUPS.map((g, n) => `<button type="button" data-g="${n}">${esc(g.name)}<br><small></small><i><b></b></i></button>`).join("");
+  $("list").innerHTML = GROUPS.map(g => `<div><h3>${esc(g.name)}</h3>${g.items.map(i => `<button type="button" class="row" data-id="${i.id}"><span>${esc(i.title)}</span><span></span><q></q></button>`).join("")}</div>`).join("");
+  document.querySelectorAll(".row").forEach(row => rows.set(row.dataset.id, row));
+}
+function drawRow(id) {
+  const row = rows.get(id), text = row.children[1];
+  text.textContent = ruleOf(id) || "Not answered yet";
+  text.classList.toggle("none", !answered(id));
+  row.children[2].textContent = answers[id]?.comment ?? "";
+}
+function drawFilter() {
+  const show = $("filter").value;
+  for (const [id, row] of rows) {
+    row.hidden = !(show === "all" || (show === "answered" && answered(id)) || (show === "open" && !answered(id)) || (show === "comment" && answers[id]?.comment));
+  }
+  document.querySelectorAll("#list>div").forEach(box => box.hidden = !box.querySelector(".row:not([hidden])"));
+  const done = ALL.filter(i => answered(i.id)).length, notes = ALL.filter(i => answers[i.id]?.comment).length;
+  $("count").textContent = done ? `${done} of ${ALL.length} answered, ${notes} with a comment. Choose a line to go back to its question.` : "Each pick adds a rule here.";
+}
+function drawAll() { drawQuestion(); drawRun(); for (const id of rows.keys()) drawRow(id); drawFilter(); }
+
+/* ---- saving: only in this browser ---- */
+function change(id, part) {
+  const next = { choice: null, comment: "", ...answers[id], ...part, at: Date.now() };
+  if (!next.choice && !next.comment.trim()) delete answers[id]; else answers[id] = next;
+  keep();
+  drawPick(); drawRun(); drawRow(id); drawFilter();
+}
+function read() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch {}
+  const found = {};
+  for (const [id, a] of Object.entries(saved.answers ?? {})) {
+    if (BY.has(id)) found[id] = { choice: valid(id, a.choice) ? a.choice : null, comment: String(a.comment ?? ""), at: Number(a.at) || 0 };
+  }
+  return { ...saved, answers: found };
+}
+// Another tab of this page saved something: show it here too, so neither overwrites the other.
+addEventListener("storage", e => {
+  if (e.key !== KEY && e.key !== null) return;
+  answers = read().answers;
+  if (document.activeElement === $("comment")) { drawPick(); drawRun(); for (const id of rows.keys()) drawRow(id); drawFilter(); }
+  else drawAll();
+});
+
+/* ---- moving about ---- */
+const firstOpen = () => (questions().find(i => !answered(i.id)) ?? questions()[0]).id;
+function go(id, scroll = true) {
+  if (!BY.has(id)) return;
+  current = id;
+  if (run === "core" && !BY.get(id).core) run = "all";
+  keep();
+  try { history.replaceState(null, "", `#${id}`); } catch {} // browsers refuse it after many quick moves
+  drawQuestion(); drawRun();
+  const top = $("title").getBoundingClientRect().top;
+  if (scroll && (top < 0 || top > innerHeight * .6)) $("where").scrollIntoView({ block: "start" });
+}
+function step(by) {
+  const list = questions(), next = list[list.findIndex(i => i.id === current) + by];
+  if (next) go(next.id);
+}
+function pick(choice) {
+  const again = answers[current]?.choice === choice;
+  change(current, { choice: again ? null : choice });
+  if (auto && !again && choice !== "neither") setTimeout(() => step(1), 260);
+  if (choice === "neither" && !again) $("comment").focus();
+}
+function setRun(value) {
+  run = value;
+  if (!questions().some(i => i.id === current)) { current = firstOpen(); }
+  keep(); drawQuestion(); drawRun();
+}
+
+addEventListener("resize", fit);
+document.fonts?.ready.then(fit);
+cards.forEach((card, i) => card.addEventListener("click", () => {
+  if (String(getSelection()).length) return;
+  pick(BY.get(current).sides[i].key);
+}));
+$("either").onclick = () => pick("either");
+$("neither").onclick = () => pick("neither");
+$("clear").onclick = () => change(current, { choice: null });
+$("back").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("more").onclick = () => { run = "all"; go(firstOpen()); };
+$("run-core").onclick = () => setRun("core");
+$("run-all").onclick = () => setRun("all");
+$("auto").onchange = e => { auto = e.target.checked; keep(); };
+$("filter").onchange = drawFilter;
+$("comment").oninput = e => change(current, { comment: e.target.value });
+$("groups").onclick = e => {
+  const g = GROUPS[e.target.closest("button")?.dataset.g];
+  if (!g) return;
+  const items = questions().filter(i => i.group === g);
+  if (items.length) go((items.find(i => !answered(i.id)) ?? items[0]).id);
+};
+$("list").onclick = e => { const id = e.target.closest(".row")?.dataset.id; if (id) { go(id, false); $("where").scrollIntoView({ block: "start" }); } };
+addEventListener("hashchange", () => { const id = location.hash.slice(1); if (BY.has(id) && id !== current) go(id); });
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target === $("comment")) { if (e.key === "Escape") $("comment").blur(); return; }
+  if (/^(SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const act = { a: () => pick(BY.get(current).sides[0].key), b: () => pick(BY.get(current).sides[1].key), e: () => pick("either"), n: () => pick("neither"), c: () => $("comment").focus(), arrowleft: () => step(-1), arrowright: () => step(1) }[e.key.toLowerCase()];
+  if (!act || e.repeat && !e.key.startsWith("Arrow")) return;
+  if (e.key.startsWith("Arrow") && e.target.closest?.("pre")) return;
+  e.preventDefault();
+  act();
+});
+const say = (button, text) => {
+  const usual = button.dataset.usual ??= button.textContent;
+  button.textContent = text;
+  setTimeout(() => button.textContent = usual, 1800);
+};
+const byGroup = write => GROUPS.map(g => {
+  const parts = g.items.filter(i => answers[i.id]).map(i => write(BY.get(i.id), answers[i.id]));
+  return parts.length ? `## ${g.name}\n\n${parts.join("")}` : "";
+}).filter(Boolean).join("\n");
+const asRules = () => byGroup((item, a) => {
+  const rule = a.choice === "either" || a.choice === "neither" || !a.choice ? `${item.title}: ${a.choice ? ruleOf(item.id) : "undecided."}` : ruleOf(item.id);
+  return `- ${rule}${a.comment.trim() ? ` (${a.comment.trim().replace(/\s+/g, " ")})` : ""}\n`;
+});
+const fence = { cs: "csharp", xaml: "xml", txt: "text" };
+const asGuide = () => "# Code style guide\n\n" + byGroup((item, a) => {
+  const block = o => "```" + fence[item.lang] + "\n" + o.code + "\n```\n\n";
+  const mine = item.options.find(o => o.key === a.choice), other = item.options.find(o => o.key !== a.choice);
+  const note = a.comment.trim() ? a.comment.trim().split("\n").map(line => `> ${line}`).join("\n") + "\n\n" : "";
+  if (mine) return `### ${mine.rule}\n\n${note}Do this:\n\n${block(mine)}Not this:\n\n${block(other)}`;
+  const verdict = a.choice === "either" ? "Either form is fine." : a.choice === "neither" ? "Neither form." : "Undecided.";
+  return `### ${item.title}\n\n${verdict}\n\n${note}${item.options.map(block).join("")}`;
+});
+$("copy").onclick = async () => {
+  const text = asRules();
+  if (!text) return say($("copy"), "Nothing to copy yet");
+  try { await navigator.clipboard.writeText(text); say($("copy"), "Copied"); } catch { say($("copy"), "Couldn't copy"); }
+};
+$("download").onclick = () => {
+  if (!Object.keys(answers).length) return say($("download"), "Nothing to download yet");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([asGuide()], { type: "text/markdown" }));
+  link.download = "code-style.md";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$("reset").onclick = () => {
+  const count = Object.keys(answers).length;
+  if (!count) return say($("reset"), "Nothing to clear");
+  if (!confirm(`Clear all ${count} answers? This can't be undone.`)) return;
+  answers = {};
+  keep();
+  go(questions()[0].id);
+  drawAll();
+};
+
+/* ---- start ---- */
+const saved = read();
+answers = saved.answers;
+run = saved.run === "all" ? "all" : "core";
+auto = !!saved.auto;
+$("auto").checked = auto;
+const wanted = location.hash.slice(1);
+current = BY.has(wanted) ? wanted : firstOpen();
+if (!BY.get(current).core) run = "all";
+buildList();
+drawAll();
+keep();
+}
+</script>
+</body>
+</html>
